@@ -1,0 +1,4 @@
+algorithm,mode,nodes,edges,workers,peak_total_memory_mb
+BFS,Sequential,5000,30000,1,71.03125
+BFS,Multiprocessing,5000,30000,4,339.96875
+BFS,Distributed,5000,30000,4,387.140625
