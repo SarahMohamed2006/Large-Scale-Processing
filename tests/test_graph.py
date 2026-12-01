@@ -9,6 +9,11 @@ from algorithms.graph.multicore import run_pagerank_parallel
 from algorithms.graph.multicore import (
     run_degree_centrality_parallel
 )
+from algorithms.graph.distributed import run_multiple_bfs_distributed
+
+from algorithms.graph.sequential import run_multiple_bfs
+from algorithms.graph.distributed import run_degree_centrality_distributed
+from algorithms.graph.distributed import run_pagerank_distributed
 
 
 class TestGraphAlgorithms(unittest.TestCase):
@@ -177,6 +182,133 @@ class TestGraphAlgorithms(unittest.TestCase):
             1.0,
             places=6
         )
+
+    def test_distributed_bfs_matches_sequential(self):
+        sources = [0, 1, 2, 3]
+
+        expected = run_multiple_bfs(self.graph, sources)
+
+        actual = run_multiple_bfs_distributed(
+            self.graph,
+            sources,
+            num_workers=2
+        )
+
+        self.assertEqual(actual, expected)
+
+
+    def test_distributed_bfs_more_workers_than_sources(self):
+        sources = [0, 1]
+
+        expected = run_multiple_bfs(self.graph, sources)
+
+        actual = run_multiple_bfs_distributed(
+            self.graph,
+            sources,
+            num_workers=5
+        )
+
+        self.assertEqual(actual, expected)
+    
+    def test_distributed_degree_matches_sequential(self):
+
+        expected = degree_centrality(self.graph)
+
+        actual = run_degree_centrality_distributed(
+            self.graph,
+            num_workers=2
+        )
+
+        self.assertEqual(actual, expected)
+
+
+    def test_distributed_degree_more_workers_than_nodes(self):
+
+        expected = degree_centrality(self.graph)
+
+        actual = run_degree_centrality_distributed(
+            self.graph,
+            num_workers=10
+        )
+
+        self.assertEqual(actual, expected)
+
+    def test_distributed_pagerank_matches_sequential(self):
+
+        graph = {
+            0: [1, 2],
+            1: [2],
+            2: [0],
+            3: [2]
+        }
+
+        expected = pagerank(graph)
+
+        actual = run_pagerank_distributed(
+            graph,
+            num_workers=2
+        )
+
+        for node in graph:
+            self.assertAlmostEqual(
+                actual[node],
+                expected[node],
+                delta=1e-6
+            )
+
+    def test_distributed_pagerank_with_dangling_node(self):
+
+        graph = {
+            0: [1],
+            1: [2],
+            2: [],
+            3: [0]
+        }
+
+        expected = pagerank(graph)
+
+        actual = run_pagerank_distributed(
+            graph,
+            num_workers=2
+        )
+
+        for node in graph:
+            self.assertAlmostEqual(
+                actual[node],
+                expected[node],
+                delta=1e-6
+            )
+
+        self.assertAlmostEqual(
+            sum(actual.values()),
+            1.0,
+            delta=1e-6
+        )
+
+
+    def test_distributed_pagerank_more_workers_than_nodes(self):
+
+        graph = {
+            0: [1],
+            1: [2],
+            2: [0]
+        }
+
+        expected = pagerank(graph)
+
+        actual = run_pagerank_distributed(
+            graph,
+            num_workers=10
+        )
+
+        for node in graph:
+            self.assertAlmostEqual(
+                actual[node],
+                expected[node],
+                delta=1e-6
+            )
+
+        
 
 
 
