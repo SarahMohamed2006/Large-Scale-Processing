@@ -5,6 +5,7 @@ from algorithms.graph.bfs import bfs
 from algorithms.graph.degree_centrality import degree_centrality
 from algorithms.graph.pagerank import pagerank
 from algorithms.graph.multicore import run_multiple_bfs_parallel
+from algorithms.graph.multicore import run_pagerank_parallel
 from algorithms.graph.multicore import (
     run_degree_centrality_parallel
 )
@@ -132,6 +133,50 @@ class TestGraphAlgorithms(unittest.TestCase):
         )
 
         self.assertEqual(result, {0: 0.0})
+
+    def test_parallel_pagerank_matches_sequential(self):
+
+        sequential_result = pagerank(self.directed_graph)
+
+        parallel_result = run_pagerank_parallel(
+            self.directed_graph,
+            num_workers=2
+        )
+
+        for node in sequential_result:
+            self.assertAlmostEqual(
+                sequential_result[node],
+                parallel_result[node],
+                delta=1e-6
+            )
+
+
+    def test_parallel_pagerank_with_dangling_node(self):
+
+        graph = {
+            0: [1],
+            1: []
+        }
+
+        sequential_result = pagerank(graph)
+
+        parallel_result = run_pagerank_parallel(
+            graph,
+            num_workers=2
+        )
+
+        for node in sequential_result:
+            self.assertAlmostEqual(
+                sequential_result[node],
+                parallel_result[node],
+                delta=1e-6
+            )
+
+        self.assertAlmostEqual(
+            sum(parallel_result.values()),
+            1.0,
+            places=6
+        )
 
 
 
