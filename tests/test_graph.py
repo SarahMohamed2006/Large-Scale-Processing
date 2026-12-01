@@ -4,6 +4,11 @@ import unittest
 from algorithms.graph.bfs import bfs
 from algorithms.graph.degree_centrality import degree_centrality
 from algorithms.graph.pagerank import pagerank
+from algorithms.graph.multicore import run_multiple_bfs_parallel
+from algorithms.graph.multicore import run_pagerank_parallel
+from algorithms.graph.multicore import (
+    run_degree_centrality_parallel
+)
 
 
 class TestGraphAlgorithms(unittest.TestCase):
@@ -66,6 +71,113 @@ class TestGraphAlgorithms(unittest.TestCase):
         result = pagerank({})
 
         self.assertEqual(result, {})
+
+    def test_parallel_bfs_matches_sequential(self):
+
+        sources = [0, 1, 2, 3]
+
+        sequential_results = {
+            source: bfs(self.graph, source)
+            for source in sources
+        }
+
+        parallel_results = run_multiple_bfs_parallel(
+            self.graph,
+            sources,
+            num_workers=2
+        )
+
+        self.assertEqual(parallel_results, sequential_results)    
+
+
+    def test_parallel_degree_matches_sequential(self):
+
+
+        sequential_result = degree_centrality(self.graph)
+
+        parallel_result = run_degree_centrality_parallel(
+            self.graph,
+            num_workers=2
+        )
+
+        self.assertEqual(
+            set(parallel_result.keys()),
+            set(sequential_result.keys())
+        )
+
+        for node in sequential_result:
+            self.assertAlmostEqual(
+                parallel_result[node],
+                sequential_result[node]
+            )
+
+    def test_degree_more_workers_than_nodes(self):
+
+        result = run_degree_centrality_parallel(
+            self.graph,
+            num_workers=10
+        )
+
+        expected = degree_centrality(self.graph)
+
+        self.assertEqual(result, expected)
+
+
+    def test_degree_single_node_graph(self):
+
+        single_node_graph = {0: []}
+
+        result = run_degree_centrality_parallel(
+            single_node_graph,
+            num_workers=4
+        )
+
+        self.assertEqual(result, {0: 0.0})
+
+    def test_parallel_pagerank_matches_sequential(self):
+
+        sequential_result = pagerank(self.directed_graph)
+
+        parallel_result = run_pagerank_parallel(
+            self.directed_graph,
+            num_workers=2
+        )
+
+        for node in sequential_result:
+            self.assertAlmostEqual(
+                sequential_result[node],
+                parallel_result[node],
+                delta=1e-6
+            )
+
+
+    def test_parallel_pagerank_with_dangling_node(self):
+
+        graph = {
+            0: [1],
+            1: []
+        }
+
+        sequential_result = pagerank(graph)
+
+        parallel_result = run_pagerank_parallel(
+            graph,
+            num_workers=2
+        )
+
+        for node in sequential_result:
+            self.assertAlmostEqual(
+                sequential_result[node],
+                parallel_result[node],
+                delta=1e-6
+            )
+
+        self.assertAlmostEqual(
+            sum(parallel_result.values()),
+            1.0,
+            places=6
+        )
+
 
 
 if __name__ == "__main__":
