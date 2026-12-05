@@ -1,7 +1,7 @@
 import threading, time
 import numpy as np
 from engine.engine import Engine
-from tests.demo_problems import SumSquares, KMeansToy, SkewedIterative
+from problems.demo_problems import SumSquares, KMeansToy, SkewedIterative
 
 
 def check(name, ok):
