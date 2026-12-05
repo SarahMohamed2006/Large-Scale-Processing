@@ -7,6 +7,7 @@ A Python desktop application for experimenting with sequential, multi-core, and 
 ## Contents
 
 - [Project objectives](#project-objectives)
+- [Project structure](#project-structure)
 - [Implemented functionality](#implemented-functionality)
 - [Execution modes](#execution-modes)
 - [Architecture](#architecture)
@@ -20,7 +21,6 @@ A Python desktop application for experimenting with sequential, multi-core, and 
 - [Results, history, and exports](#results-history-and-exports)
 - [Testing and correctness](#testing-and-correctness)
 - [Command-line experiments](#command-line-experiments)
-- [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
 
 ## Project objectives
@@ -32,6 +32,34 @@ The project explores how the same computational problem behaves under three exec
 3. **Distributed:** submit chunks as tasks to workers managed by Dask Distributed. A local Dask cluster on one machine is used; a multi-machine cluster is not required.
 
 The goal is not only to compare elapsed time, but also to understand startup and communication overhead, chunk size, scheduling, worker utilization, memory use, scalability, and the effect of worker failures.
+
+## Project structure
+
+```text
+├── algorithms/
+│   ├── graph/               # BFS, PageRank, degree centrality, graph generation
+│   └── kmeans/              # K-Means implementation and chunk processing
+├── benchmarks/
+│   ├── graph/               # Graph benchmarks and validation scripts
+│   └── kmeans/              # K-Means benchmarks and plotting scripts
+├── datasets/                # Dataset generation and loading
+├── engine/
+│   ├── engine.py            # Execution-mode dispatcher
+│   ├── engine_common.py     # Shared problem/result interfaces
+│   ├── sequential_engine.py
+│   ├── multicore_engine.py
+│   └── distributed_engine.py
+├── gui/                     # PyQt6 screens, monitoring worker, charts, analysis, reports
+├── monitoring/              # Monitoring and Dask fault-recovery experiments
+├── problems/                # K-Means and graph adapters for the execution engine
+├── results/                 # Benchmark CSVs and generated GUI history
+├── tests/                   # Algorithm and engine tests
+├── controller.py            # GUI-to-engine controller
+├── main.py                  # Desktop application entry point
+├── run_graph.py             # Graph command-line experiments
+├── run_kmeans.py            # K-Means command-line experiments
+└── requirements.txt         # Main application dependencies
+```
 
 ## Implemented functionality
 
@@ -355,35 +383,6 @@ Both scripts accept options for execution modes, scheduling, seed, and other alg
 ```bash
 python run_kmeans.py --help
 python run_graph.py --help
-```
-
-## Project structure
-
-```text
-.
-├── algorithms/
-│   ├── graph/               # BFS, PageRank, degree centrality, graph generation
-│   └── kmeans/              # K-Means implementation and chunk processing
-├── benchmarks/
-│   ├── graph/               # Graph benchmarks and validation scripts
-│   └── kmeans/              # K-Means benchmarks and plotting scripts
-├── datasets/                # Dataset generation and loading
-├── engine/
-│   ├── engine.py            # Execution-mode dispatcher
-│   ├── engine_common.py     # Shared problem/result interfaces
-│   ├── sequential_engine.py
-│   ├── multicore_engine.py
-│   └── distributed_engine.py
-├── gui/                     # PyQt6 screens, monitoring worker, charts, analysis, reports
-├── monitoring/              # Monitoring and Dask fault-recovery experiments
-├── problems/                # K-Means and graph adapters for the execution engine
-├── results/                 # Benchmark CSVs and generated GUI history
-├── tests/                   # Algorithm and engine tests
-├── controller.py            # GUI-to-engine controller
-├── main.py                  # Desktop application entry point
-├── run_graph.py             # Graph command-line experiments
-├── run_kmeans.py            # K-Means command-line experiments
-└── requirements.txt         # Main application dependencies
 ```
 
 ## Known limitations
