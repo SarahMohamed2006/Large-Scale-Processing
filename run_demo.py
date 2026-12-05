@@ -1,5 +1,5 @@
 from engine.engine import Engine
-from tests.demo_problems import SumSquares
+from problems.demo_problems import SumSquares
 
 if __name__ == "__main__":
     eng = Engine()
