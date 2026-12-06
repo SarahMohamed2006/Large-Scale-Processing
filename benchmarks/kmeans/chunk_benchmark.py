@@ -73,7 +73,7 @@ def calculate_chunk_metrics(summary):
     summary["efficiency"] = (
         summary["speedup"] /
         summary["workers"]
-    ) * 100
+    ) 
 
     return summary
 
