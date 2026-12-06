@@ -119,7 +119,7 @@ def summarize_results(results):
 
     summary["efficiency"] = (
         summary["speedup"] / summary["workers"]
-    ) * 100
+    ) 
 
     return summary
 
