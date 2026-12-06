@@ -119,7 +119,7 @@ def plot_efficiency(summary, output_dir):
         )
 
     plt.xlabel("Number of Clusters (K)")
-    plt.ylabel("Efficiency (%)")
+    plt.ylabel("Efficiency ")
     plt.title("K-Means Efficiency vs K")
 
     plt.xticks([3, 5, 10])

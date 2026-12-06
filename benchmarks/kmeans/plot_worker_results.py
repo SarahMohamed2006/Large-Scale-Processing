@@ -141,14 +141,14 @@ def plot_efficiency(summary, output_dir):
         )
 
     plt.axhline(
-        y=100,
+        y=1.0,
         color="blue",
         linestyle="--",
         label="sequential baseline"
     )
 
     plt.xlabel("Number of Workers")
-    plt.ylabel("Efficiency (%)")
+    plt.ylabel("Efficiency ")
     plt.title("K-Means Efficiency vs Number of Workers")
 
     plt.xticks([1, 2, 3])

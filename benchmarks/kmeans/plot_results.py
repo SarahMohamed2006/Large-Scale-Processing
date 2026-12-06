@@ -106,7 +106,7 @@ def plot_efficiency(summary, output_dir):
         )
 
     plt.xlabel("Dataset Size")
-    plt.ylabel("Efficiency (%)")
+    plt.ylabel("Efficiency")
     plt.title("K-Means Efficiency vs Dataset Size")
 
     plt.xscale("log")

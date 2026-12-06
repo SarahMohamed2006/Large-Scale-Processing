@@ -291,13 +291,11 @@ organized by experiment type.
 
 - Speedup and efficiency were calculated using execution time
   (excluding setup time).
+- Efficiency is calculated as speedup divided by the number
+  of workers.
+- Efficiency is reported as a dimensionless ratio, where
+  1.0 represents ideal efficiency.
 - Total time includes both setup and execution time.
-- Sequential processing achieved the lowest total time
-  in the conducted benchmark experiments.
-- Performance results depend on hardware, dataset characteristics,
-  and experiment configuration.
-- Dask experiments were conducted on a local cluster,
-  not across multiple physical machines.
 
 ## 8. Validation and Correctness
 

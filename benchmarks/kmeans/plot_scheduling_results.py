@@ -188,7 +188,7 @@ def plot_efficiency(summary, output_dir):
         )
 
     plt.axhline(
-        y=100,
+        y=1.0,
         color="blue",
         linestyle="--",
         label="sequential baseline"
@@ -196,7 +196,7 @@ def plot_efficiency(summary, output_dir):
 
     plt.xticks(x, strategies)
     plt.xlabel("Scheduling Strategy")
-    plt.ylabel("Efficiency (%)")
+    plt.ylabel("Efficiency")
     plt.title("K-Means Efficiency vs Scheduling Strategy")
 
     plt.legend()

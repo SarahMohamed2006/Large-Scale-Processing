@@ -125,7 +125,7 @@ def plot_efficiency(summary, output_dir):
     plt.xscale("log")
 
     plt.xlabel("Chunk Size")
-    plt.ylabel("Efficiency (%)")
+    plt.ylabel("Efficiency ")
     plt.title("K-Means Efficiency vs Chunk Size")
 
     plt.legend()
