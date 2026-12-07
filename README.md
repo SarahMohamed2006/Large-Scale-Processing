@@ -20,6 +20,7 @@ A Python desktop application for experimenting with sequential, multi-core, and 
 - [Performance measurements](#performance-measurements)
 - [Results, history, and exports](#results-history-and-exports)
 - [Testing and correctness](#testing-and-correctness)
+- [Benchmarks](#benchmarks)
 - [Command-line experiments](#command-line-experiments)
 - [Known limitations](#known-limitations)
 
@@ -155,7 +156,7 @@ Graphs can be generated synthetically or loaded from an edge-list file. The GUI 
 
 ## Requirements
 
-- Python (the supplied performance report was generated with **Python 3.14.7**).
+- Python (the monitoring report in `monitoring/REPORT.md` was generated with **Python 3.14.6**).
 - Packages listed in the root `requirements.txt`:
   - NumPy
   - pandas
@@ -335,24 +336,70 @@ Generated result files are stored or exported separately from the source code. T
 
 ## Testing and correctness
 
-Run the pytest-compatible algorithm and integration tests from the repository root:
+Run all tests from the repository root.
 
 ```bash
-python -m pytest tests/test_graph.py tests/test_kmeans.py tests/test_graph_engine.py tests/test_kmeans_engine.py
+# pytest / unittest suites
+python -m pytest tests/test_kmeans.py tests/test_graph.py monitoring/test_experiments.py
+
+# script-style suites (they print PASS / FAIL for every check; pytest does not collect them)
+python tests/test_engine.py
+python tests/test_kmeans_engine.py
+python tests/test_graph_engine.py
 ```
 
 The test files are organized as follows:
 
 - `tests/test_kmeans.py` — K-Means algorithm checks.
-- `tests/test_graph.py` — graph algorithm checks.
-- `tests/test_engine.py` — additional engine checks written as a standalone script (not collected as ordinary pytest tests). 
-- `tests/test_kmeans_engine.py` — K-Means integration with execution modes.
-- `tests/test_graph_engine.py` — graph integration with execution modes.
+- `tests/test_graph.py` — graph algorithm checks (unittest).
+- `tests/test_engine.py` — engine checks on demo problems (script style).
+- `tests/test_kmeans_engine.py` — K-Means integration with the execution modes (script style).
+- `tests/test_graph_engine.py` — graph integration with the execution modes (script style).
 - `monitoring/test_experiments.py` — correctness, edge-case, load-balancing and fault-injection tests for the monitoring harness.
 
 The correctness principle is that multi-core and distributed results should match the sequential reference for the same input and configuration. For additional validation, the project includes benchmark/validation scripts that compare selected results with scikit-learn or NetworkX. Run tests and experiments with identical input data, parameters, and initial centers when comparing numerical outputs.
 
 The assignment also calls for checking uneven chunk divisions, one worker, more workers than chunks, very small and large datasets, and correctness after a fault-tolerance scenario. Include the tests actually performed and their outcomes in the final report; do not mark an unperformed scenario as passed.
+
+## Benchmarks
+
+Run these from the repository root. Each configuration is repeated several times and the raw and summary CSVs are written to `results/`.
+
+K-Means (results in `results/kmeans/`):
+
+```bash
+python -m benchmarks.kmeans.benchmark              # dataset sizes 10k / 100k / 1M
+python -m benchmarks.kmeans.worker_benchmark       # number of workers
+python -m benchmarks.kmeans.chunk_benchmark        # chunk size
+python -m benchmarks.kmeans.scheduling_benchmark   # static / dynamic / balanced
+python -m benchmarks.kmeans.k_values_benchmark     # K = 3, 5, 10
+```
+
+Plot scripts read the summary CSVs and write the charts to `results/kmeans/plots/`:
+
+```bash
+python -m benchmarks.kmeans.plot_results
+python -m benchmarks.kmeans.plot_worker_results
+python -m benchmarks.kmeans.plot_chunk_results
+python -m benchmarks.kmeans.plot_scheduling_results
+python -m benchmarks.kmeans.plot_k_values_results
+```
+
+Graph processing (CSVs in `results/graph/`; these call the standalone multi-core and Dask modules in `algorithms/graph/`, not the GUI engine):
+
+```bash
+python -m benchmarks.graph.benchmark                         # BFS, graph density
+python -m benchmarks.graph.benchmark_pagerank                # PageRank, graph density
+python -m benchmarks.graph.benchmark_pagerank_scalability    # PageRank, workers / graph size
+python -m benchmarks.graph.benchmark_degree                  # degree centrality, graph density
+python -m benchmarks.graph.benchmark_degree_scalability      # degree centrality, workers / graph size
+python -m benchmarks.graph.communication_benchmark           # data exchanged per algorithm
+python -m benchmarks.graph.memory_benchmark                  # peak memory
+python -m benchmarks.graph.validate_networkx                 # check results against NetworkX
+python -m benchmarks.graph.plots.plot_all                    # all graph plots -> results/graph/plots/
+```
+
+The scheduling, chunk-size and fault-recovery experiments of the monitoring harness are separate; see `monitoring/REPORT.md`.
 
 ## Command-line experiments
 
