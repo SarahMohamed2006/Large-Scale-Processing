@@ -253,7 +253,7 @@ A history table stores individual experiment records. Select a history row to di
 
 ### K-Means CSV
 
-- Select **Load dataset** in the K-Means section.
+- Select **Load from file** in the K-Means section.
 - The file must be a CSV with a header row and numeric feature columns.
 - Each row represents one data point; each numeric column represents one feature.
 - The loader rejects empty data and non-finite values (such as NaN or infinity).
@@ -269,7 +269,7 @@ feature_1,feature_2,feature_3
 
 ### Graph edge list
 
-- Select **Load graph** in the Graph section.
+- Select **Load from file** in the Graph section.
 - Use a text edge-list file with one edge per line, represented by two node identifiers separated by whitespace (for example `0 1`).
 - Lines beginning with `#` are comments; an optional header is supported by the graph loader.
 - Use consistent node identifiers throughout the file. The application converts the loaded graph into its internal representation.
@@ -330,23 +330,65 @@ Generated result files are stored or exported separately from the source code. T
 
 ## Testing and correctness
 
-Run the pytest-compatible algorithm and integration tests from the repository root:
+Run all tests from the repository root.
 
 ```bash
-python -m pytest tests/test_graph.py tests/test_kmeans.py tests/test_graph_engine.py tests/test_kmeans_engine.py
+# pytest-style suites
+python -m pytest tests/test_kmeans.py tests/test_graph.py monitoring/test_experiments.py
+
+# script-style suites (they print PASS / FAIL for every check; they are not collected by pytest)
+python tests/test_engine.py
+python tests/test_kmeans_engine.py
+python tests/test_graph_engine.py
+```
+
+To run everything and write the **table of tests and results** required for the final report (with the machine
+and library versions in the header), use:
+
+```bash
+python tests/make_test_table.py      # takes a few minutes; writes tests/TEST_RESULTS.md
 ```
 
 The test files are organized as follows:
 
-- `tests/test_kmeans.py` — K-Means algorithm checks.
+- `tests/test_kmeans.py` — K-Means algorithm checks (including scikit-learn with the same initial centers).
 - `tests/test_graph.py` — graph algorithm checks.
-- `tests/test_engine.py` — additional engine checks written as a standalone script (not collected as ordinary pytest tests). 
-- `tests/test_kmeans_engine.py` — K-Means integration with execution modes.
-- `tests/test_graph_engine.py` — graph integration with execution modes.
+- `tests/test_engine.py` — engine checks: modes, stop, scheduling, fault tolerance, edge cases (script style).
+- `tests/test_kmeans_engine.py` — K-Means through the three execution modes (script style).
+- `tests/test_graph_engine.py` — graph algorithms through the three modes, compared with NetworkX (script style).
+- `monitoring/test_experiments.py` — monitoring, scheduling, chunk-size edge cases and fault recovery.
 
 The correctness principle is that multi-core and distributed results should match the sequential reference for the same input and configuration. For additional validation, the project includes benchmark/validation scripts that compare selected results with scikit-learn or NetworkX. Run tests and experiments with identical input data, parameters, and initial centers when comparing numerical outputs.
 
 The assignment also calls for checking uneven chunk divisions, one worker, more workers than chunks, very small and large datasets, and correctness after a fault-tolerance scenario. Include the tests actually performed and their outcomes in the final report; do not mark an unperformed scenario as passed.
+
+## Benchmarks
+
+K-Means (results in `results/kmeans/`, plots in `results/kmeans/plots/`; every configuration is repeated 3 times):
+
+```bash
+python -m benchmarks.kmeans.benchmark              # dataset sizes 10k / 100k / 1M
+python -m benchmarks.kmeans.worker_benchmark       # number of workers (1, 2, 4, 8, ... up to the logical cores)
+python -m benchmarks.kmeans.chunk_benchmark        # chunk size
+python -m benchmarks.kmeans.scheduling_benchmark   # static / dynamic / balanced
+python -m benchmarks.kmeans.k_values_benchmark     # K = 3, 5, 10 at 100k and 1M points
+python -m benchmarks.kmeans.recompute_summaries    # rebuild the summary CSVs and plots from the raw CSVs (no re-run)
+```
+
+Speedup and efficiency are fractions (1.0 = perfect). `speedup` / `efficiency` use the computation time only;
+`speedup_total` / `efficiency_total` use the end-to-end time (including the start-up of the process pool / Dask cluster).
+
+Graph processing through the shared engine (BFS, PageRank, degree; worker, density and graph-size experiments;
+communication overhead as **time**, peak RAM, speedup and efficiency, correctness against the sequential result):
+
+```bash
+python -m benchmarks.graph.engine_benchmark            # results/graph/engine_benchmark.csv
+python -m benchmarks.graph.engine_benchmark --quick    # tiny graphs, only to check that it runs
+python -m benchmarks.graph.plot_engine_results         # plots in results/graph/plots/
+```
+
+The older graph benchmarks (`benchmarks/graph/benchmark*.py`, plots in `benchmarks/graph/plots/`) call the standalone
+multi-core / Dask modules of `algorithms/graph/` instead of the engine.
 
 ## Command-line experiments
 
@@ -391,4 +433,8 @@ python run_graph.py --help
 - Performance depends strongly on workload size and machine resources. Worker startup, serialization, scheduling, and communication can make parallel/distributed runs slower than sequential runs, especially for small tasks.
 - The GUI's worker-count maximum is based on the detected logical CPU count. Sequential mode always uses one process.
 - Fault-tolerance results depend on the workload lasting long enough for the configured worker failure to occur. A run that finishes first does not demonstrate recovery.
+- The Dask **monitoring fault runner** only accepts runs that converge within *Max iterations*. If a run does not
+  converge, the GUI repeats it with the engine's own fault injection and says so in the event log. The runner also
+  refuses to run when the worker is not killed while a task is processing (workload too short): use a longer
+  workload or a smaller *Kill after* value.
 - The repository's root dependency file is not version-pinned. Record the actual Python and package versions used when reporting experimental results.

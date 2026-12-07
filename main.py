@@ -14,26 +14,26 @@ QWidget {
     background-color: #f4f6fb;
     color: #1f2937;
     font-family: "Segoe UI", Arial;
-    font-size: 14px;
+    font-size: 13px;
 }
 QTabWidget::pane { border: 1px solid #d5d9e4; background: #ffffff; border-radius: 6px; }
 QTabBar::tab {
-    background: #e3e8f4; padding: 10px 22px; margin-right: 2px;
+    background: #e3e8f4; padding: 8px 20px; margin-right: 2px;
     border-top-left-radius: 6px; border-top-right-radius: 6px;
 }
 QTabBar::tab:selected { background: #3b6fe0; color: white; font-weight: bold; }
 QGroupBox {
     background: #ffffff; border: 1px solid #d5d9e4; border-radius: 8px;
-    margin-top: 14px; padding: 12px; font-weight: bold;
+    margin-top: 12px; padding: 8px 10px 6px 10px; font-weight: bold;
 }
 QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #3b6fe0; }
 QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit {
-    background: #ffffff; border: 1px solid #c3c9d9; border-radius: 5px; padding: 5px;
+    background: #ffffff; border: 1px solid #c3c9d9; border-radius: 5px; padding: 3px 6px;
 }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border: 1px solid #3b6fe0; }
 QPushButton {
     background-color: #3b6fe0; color: white; border: none;
-    border-radius: 6px; padding: 9px 20px; font-weight: bold;
+    border-radius: 6px; padding: 7px 18px; font-weight: bold;
 }
 QPushButton:hover { background-color: #2f5bc4; }
 QPushButton:disabled { background-color: #b8c0d4; color: #eef0f6; }
