@@ -285,16 +285,35 @@ class Experiment:
                       expected_iters=1 if algo not in P.ITERATIVE else exp_iters,
                       max_iter=cfg.get("max_iter", 100), fault=inject is not None)
             try:
+                res = None
                 if use_runner:
                     self.engine = None
-                    res = self.run_monitoring_fault(problem, spec, eff, inject)
-                else:
+                    try:
+                        res = self.run_monitoring_fault(problem, spec, eff, inject)
+                    except RuntimeError as e:
+                        if "maximum iterations" not in str(e):
+                            raise
+                        # the runner insists on convergence; the engine keeps the result of a non-converged run
+                        self.log("The monitoring fault runner needs the problem to converge within 'Max iterations' "
+                                 "(it did not) - repeating this run with the engine's own fault injection. "
+                                 "Raise 'Max iterations' to use the monitoring runner.", "warn")
+                        use_runner = False
+                if res is None:
                     self.engine = Engine(on_event=self._on_engine_event)
                     res = self.engine.run(problem, spec["mode"], spec["workers"], eff, spec["scheduling"],
                                           cfg.get("max_iter", 100), inject_fault_at=inject)
             except Exception as e:
                 self.log(f"Run failed ({spec['mode']}, {spec['workers']} workers, chunk {nominal:,}): "
                          f"{type(e).__name__}: {e}", "error")
+                if "maximum iterations" in str(e):
+                    self.log("The monitoring fault runner needs the problem to CONVERGE within 'Max iterations'. Raise "
+                             "'Max iterations', use data that converges quickly (e.g. 1,000,000 points, 2 dimensions, "
+                             "K=5), or untick 'use the monitoring fault runner' (the engine's injection keeps the "
+                             "result even without convergence).", "warn")
+                if "not injected" in str(e):
+                    self.log("The run was too short for the worker to be killed while it was busy. For the "
+                             "fault-tolerance demo use a longer workload (e.g. 300,000+ points with 3 dimensions) "
+                             "or a smaller 'Kill after' value.", "warn")
                 break
             finally:
                 self.engine = None

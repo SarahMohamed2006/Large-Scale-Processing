@@ -226,48 +226,48 @@ class ConfigScreen(QWidget):
 
     def _experiment_box(self):
         box = QGroupBox("Experiment options (feed the charts)")
-        v = QVBoxLayout(box)
+        f = QFormLayout(box)
         self.verify = QCheckBox("Verify results against the sequential run")
         self.verify.setChecked(True)
         self.verify.setToolTip("Adds a sequential run when needed and checks that every mode gives the same result.")
-        v.addWidget(self.verify)
-        self.sw_workers_cb, self.sw_workers_txt = self._sweep_row(v, "Sweep workers  ->  speedup & efficiency chart",
-                                                                   _default_worker_sweep())
-        self.sw_chunks_cb, self.sw_chunks_txt = self._sweep_row(v, "Sweep chunk size  ->  chunk-size chart",
-                                                                 "100,1000,10000,50000")
+        f.addRow(self.verify)
+        self.sw_workers_cb, self.sw_workers_txt = self._sweep_row(f, "Sweep workers", _default_worker_sweep())
+        self.sw_workers_cb.setToolTip("Speedup and efficiency chart.")
+        self.sw_chunks_cb, self.sw_chunks_txt = self._sweep_row(f, "Sweep chunk size", "100,1000,10000,50000")
+        self.sw_chunks_cb.setToolTip("Chunk-size chart.")
         self.sw_sched_cb = QCheckBox("Compare scheduling: static / dynamic / balanced")
-        v.addWidget(self.sw_sched_cb)
+        f.addRow(self.sw_sched_cb)
         self.sweep_hint = QLabel("Each sweep changes one setting around the values above.")
         self.sweep_hint.setStyleSheet("color: #6b7280; font-weight: normal;")
-        v.addWidget(self.sweep_hint)
+        f.addRow(self.sweep_hint)
         return box
 
-    def _sweep_row(self, layout, text, default):
+    def _sweep_row(self, form, text, default):
         cb, txt = QCheckBox(text), QLineEdit(default)
         txt.setEnabled(False)
         cb.toggled.connect(txt.setEnabled)
-        layout.addWidget(cb)
-        layout.addWidget(txt)
+        form.addRow(cb, txt)
         return cb, txt
 
     def _fault_box(self):
         box = QGroupBox("Fault tolerance (Multi-core / Distributed)")
         v = QVBoxLayout(box)
-        self.fault_cb = QCheckBox("Kill one worker while the computation runs")
         row = QHBoxLayout()
+        self.fault_cb = QCheckBox("Kill one worker during the run, after")
         self.fault_at = QDoubleSpinBox(); self.fault_at.setRange(0.1, 600); self.fault_at.setValue(2.0)
-        self.fault_at.setSuffix(" s after the start"); self.fault_at.setEnabled(False)
+        self.fault_at.setSuffix(" s"); self.fault_at.setEnabled(False)
         self.fault_cb.toggled.connect(self.fault_at.setEnabled)
-        row.addWidget(QLabel("Kill after:")); row.addWidget(self.fault_at)
-        v.addWidget(self.fault_cb)
+        row.addWidget(self.fault_cb)
+        row.addWidget(self.fault_at, 1)
         v.addLayout(row)
-        self.fault_runner_cb = QCheckBox("Distributed: use the monitoring fault runner (confirms rescheduled chunks)")
+        self.fault_runner_cb = QCheckBox("Distributed: use the monitoring fault runner")
         self.fault_runner_cb.setChecked(True)
         self.fault_runner_cb.setToolTip("Uses monitoring/fault_recovery.py: one future per chunk, bounded retries, live\n"
-                                        "'rescheduled' and 'recovered' events. Needs >= 2 workers. The manual kill button\n"
-                                        "does not work with it (use the timed kill). Untick to use the engine's own injection.")
+                                        "'rescheduled' and 'recovered' events (confirms rescheduled chunks). Needs >= 2 workers.\n"
+                                        "The manual kill button does not work with it (use the timed kill).\n"
+                                        "Untick to use the engine's own injection.")
         v.addWidget(self.fault_runner_cb)
-        hint = QLabel("Or press 'Kill a worker' on the Live Monitor screen at any moment (engine / multi-core only).")
+        hint = QLabel("Or press 'Kill a worker' on the Live Monitor (engine / multi-core runs).")
         hint.setStyleSheet("color: #6b7280; font-weight: normal;")
         v.addWidget(hint)
         self.fault_box = box
