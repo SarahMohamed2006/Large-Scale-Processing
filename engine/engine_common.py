@@ -182,13 +182,16 @@ class BaseRunner:
                 ram = 0.0
             self._peak_ram = max(self._peak_ram, ram)
             w = self._active_workers(n)
+            if flag.is_set():                   
+                break
             if w < n:
                 self._drop_seen = True
             if w < last:
-                self._report_failure()          # failure noticed by the monitor itself
+                self._report_failure()
             if self._failure_open and self._drop_seen and w >= n:
                 self._failure_open = False
-                self._emit({"type": "recovered", "workers": w, "t": time.time()})
+                self._emit({"type": "recovered", "workers": w, "rescheduled": self._rescheduled,
+                            "t": time.time()})
             last = w
             self._emit({"type": "sample", "t": time.time(), "cpu": psutil.cpu_percent(),
                         "ram_mb": ram, "active_workers": w,
