@@ -126,7 +126,7 @@ class MonitorScreen(QWidget):
         self.progress.setValue(0)
         self._init_plot()
         self._set_banner("ok")
-        self.kill_btn.setEnabled(config["mode"] != "Sequential")
+        self.kill_btn.setEnabled(False)
         self.timer.start(250)
 
     def end(self):
@@ -153,6 +153,11 @@ class MonitorScreen(QWidget):
         L["Elapsed - this run (s)"].setText(f"{s['run_elapsed']:.1f}")
         L["Elapsed - experiment (s)"].setText(f"{s['elapsed']:.1f}")
         self._set_banner(s["fault_state"])
+        # Killing a worker before the first task has finished can leave Dask waiting for data that
+        # lived on the dead worker, so the button only works while tasks are being completed.
+        parallel = s["mode"] not in ("-", "Sequential")
+        self.kill_btn.setEnabled(bool(s.get("running", True) and parallel and s["completed"] > 0
+                                      and s["fault_state"] != "failed"))
         for level, text in s["events"]:
             self._append(level, text)
         self._update_plot(s["samples"])
